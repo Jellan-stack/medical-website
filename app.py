@@ -2907,7 +2907,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="cert-sign">Respectfully Yours,<br><br><br>
       <b contenteditable="true" spellcheck="false">KRISTA KEITH C. GUERRA, RN, CHRA</b><br>
       <span contenteditable="true" spellcheck="false">Head, Health Services Unit</span></div>
-      const PRIV = 'DATA PRIVACY NOTICE: This form is owned and managed by SLSU-JGE&#39;s Health Services Unit (HSU) and may collect your personal information which includes your full name and email address. The Info Unit shall process your personal information solely for the purpose mentioned herein, in compliance with the Data Privacy Act of 2012 (&quot;Act&quot;), its Implementing Rules and Regulations, its issuances and releases, and this Privacy Notice. The Info Unit shall retain your personal information as long as necessary and shall be stored in secured storage locations with only authorized personnel having access to it. As a respondent, we understand and uphold your rights under the Act. For any concerns or inquiries, please send an email to nursekrista_slsujge@slsu.edu.ph';
+      
       
   </div>
   <div class="cert-foot">OP-SLSU-JGE-AFA-HSU-3.0F1, Rev. 1<br>Effective: 11/23/2026</div>

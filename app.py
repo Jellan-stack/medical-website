@@ -3691,7 +3691,7 @@ _MR_EXTRA = r'''
             '<div class="mr-indent mr-row" style="align-items:baseline">' + CK('Smoking', 'smoking', true) + CK('Alcoholism', 'alcohol', true) + IT('Sports:', 'sports') + '</div>' +
             '<div class="mr-foot2"><div class="mr-it" style="max-width:300px"><label>DATE:</label>' + F('recDate') + '</div><div class="mr-sigline">Signature</div></div>' +
             '<div class="mr-priv">' + PRIV + '</div>' +
-            '<div class="mr-code">SLSU-JGE-AFA-HSU-1.0.F2<br>Effective: 102025</div><div class="mr-pg">1</div></div>';
+            '<div class="mr-code">OP-SLSU-JGE-AFA-HSU-1.0F2, Rev. 1<br>Effective: 11/23/26</div><div class="mr-pg">1</div></div>';
     }
 
     function page2() {
@@ -3810,7 +3810,7 @@ _MR_EXTRA = r'''
             '<div style="overflow-x:auto">' + sv + '</div>' +
             '<div class="mr-foot2"><div class="mr-it" style="max-width:300px"><label>DATE:</label>' + F('dentDate') + '</div><div class="mr-sigline">Signature of Dentist</div></div>' +
             '<div class="mr-priv">' + PRIV + '</div>' +
-            '<div class="mr-code">SLSU-JGE-AFA-HSU-1.0.F2<br>Effective: 102025</div><div class="mr-pg">2</div></div>';
+            '<div class="mr-code">OP-SLSU-JGE-AFA-HSU-1.0F2, Rev. 1<br>Effective: 11/23/26</div><div class="mr-pg">2</div></div>';
     }
 
     function buildNurse() {

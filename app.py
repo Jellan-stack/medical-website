@@ -2907,8 +2907,10 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="cert-sign">Respectfully Yours,<br><br><br>
       <b contenteditable="true" spellcheck="false">KRISTA KEITH C. GUERRA, RN, CHRA</b><br>
       <span contenteditable="true" spellcheck="false">Head, Health Services Unit</span></div>
+      const PRIV = 'DATA PRIVACY NOTICE: This form is owned and managed by SLSU-JGE&#39;s Health Services Unit (HSU) and may collect your personal information which includes your full name and email address. The Info Unit shall process your personal information solely for the purpose mentioned herein, in compliance with the Data Privacy Act of 2012 (&quot;Act&quot;), its Implementing Rules and Regulations, its issuances and releases, and this Privacy Notice. The Info Unit shall retain your personal information as long as necessary and shall be stored in secured storage locations with only authorized personnel having access to it. As a respondent, we understand and uphold your rights under the Act. For any concerns or inquiries, please send an email to nursekrista_slsujge@slsu.edu.ph';
+      
   </div>
-  <div class="cert-foot">OP-SLSU-JGE-AFA-HSU-3.0.F1<br>Effective: 11/23/2026</div>
+  <div class="cert-foot">OP-SLSU-JGE-AFA-HSU-3.0F1, Rev. 1<br>Effective: 11/23/2026</div>
 </div></div>`;
 
     function fmtDate(iso) {
@@ -3691,7 +3693,9 @@ _MR_EXTRA = r'''
             '<div class="mr-indent mr-row" style="align-items:baseline">' + CK('Smoking', 'smoking', true) + CK('Alcoholism', 'alcohol', true) + IT('Sports:', 'sports') + '</div>' +
             '<div class="mr-foot2"><div class="mr-it" style="max-width:300px"><label>DATE:</label>' + F('recDate') + '</div><div class="mr-sigline">Signature</div></div>' +
             '<div class="mr-priv">' + PRIV + '</div>' +
-            '<div class="mr-code">SLSU-JGE-AFA-HSU-1.0.F2<br>Effective: 102025</div><div class="mr-pg">1</div></div>';
+            '<div class="mr-code">1
+OP-SLSU-JGE-AFA-HSU-1.0F2, Rev. 1
+<br>Effective: 11/23/26</div><div class="mr-pg">1</div></div>';
     }
 
     function page2() {
@@ -3810,7 +3814,7 @@ _MR_EXTRA = r'''
             '<div style="overflow-x:auto">' + sv + '</div>' +
             '<div class="mr-foot2"><div class="mr-it" style="max-width:300px"><label>DATE:</label>' + F('dentDate') + '</div><div class="mr-sigline">Signature of Dentist</div></div>' +
             '<div class="mr-priv">' + PRIV + '</div>' +
-            '<div class="mr-code">SLSU-JGE-AFA-HSU-1.0.F2<br>Effective: 102025</div><div class="mr-pg">2</div></div>';
+            '<div class="mr-code">OP-SLSU-JGE-AFA-HSU-1.0F2, Rev. 1<br>Effective: 11/23/26</div><div class="mr-pg">2</div></div>';
     }
 
     function buildNurse() {

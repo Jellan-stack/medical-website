@@ -138,7 +138,7 @@ def notify_user(kind, to_email, name, date, time, visit_type,
         </table>
         <p style="margin-top:18px;font-size:13px;color:#4b5563">Please arrive 5-10 minutes early and bring your school ID.</p>
       </div>
-      <div style="background:#f9fafb;padding:12px 22px;font-size:12px;color:#9ca3af">School Clinic Appointment System</div>
+      <div style="background:#f9fafb;padding:12px 22px;font-size:12px;color:#9ca3af">School Clinic Management System</div>
     </div>"""
     threading.Thread(
         target=_send_email, args=(to_email, subject, text_body, html_body), daemon=True
@@ -425,7 +425,7 @@ tbody tr { transition: background-color 0.2s ease; }
       <div class="text-center mb-8">
         <img src="slsu.png.png" class="w-20 h-20 object-contain mx-auto mb-3 bg-transparent p-0 border-0" alt="SLSU Logo">
         <h1 class="text-2xl font-bold">Clinic Appointment System</h1>
-        <p>School Clinic Appointment System</p>
+        <p>School Clinic Management System</p>
       </div>
 
       <div class="flex mb-6 border-b border-black/20">

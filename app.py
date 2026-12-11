@@ -424,7 +424,7 @@ tbody tr { transition: background-color 0.2s ease; }
     <div class="glass rounded-2xl shadow-2xl p-8 w-full relative">
       <div class="text-center mb-8">
         <img src="slsu.png.png" class="w-20 h-20 object-contain mx-auto mb-3 bg-transparent p-0 border-0" alt="SLSU Logo">
-        <h1 class="text-2xl font-bold">Clinic Appointment System</h1>
+        <h1 class="text-2xl font-bold">Clinic Management System</h1>
         <p>School Clinic Management System</p>
       </div>
 

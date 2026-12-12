@@ -4831,6 +4831,154 @@ _V5_EXTRA = r'''
 
 _V5_EXTRA = _V5_EXTRA.replace("__CSM_LOGO__", _LOGOS["L"])
 _hrep("\n</body>\n</html>", _V5_EXTRA + "\n</body>\n</html>")
+# =====================================================================
+# V6: SEARCH PATIENT HISTORY (lahat ng records ng pasyente)
+# =====================================================================
+def _ilike_escape(s):
+    return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def search_patient_records_v1():
+    q = (request.args.get("name") or "").strip()
+    if not q:
+        return jsonify(error="Please enter a name to search."), 400
+
+    conn = get_db()
+    if not conn:
+        return jsonify(error="Database connection failed."), 500
+
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+            SELECT u.id, u.name, u.role, u.course, u.year_level, u.contact, u.address,
+                   a.id, a.date, a.time, a.type, a.reason, a.status,
+                   a.rejection_reason, a.reschedule_reason, a.old_date, a.old_time, a.action_taken
+            FROM users u
+            LEFT JOIN appointments a ON a.user_id = u.id
+            WHERE u.role <> 'nurse' AND u.name ILIKE %s
+            ORDER BY u.name ASC, a.date DESC, a.time DESC
+        """, (f"%{_ilike_escape(q)}%",))
+
+        patients = {}
+        for r in cur.fetchall():
+            p = patients.get(r[0])
+            if p is None:
+                p = {
+                    "id": r[0], "name": r[1], "role": r[2],
+                    "course": r[3] or "", "yearLevel": r[4] or "",
+                    "contact": r[5] or "", "address": r[6] or "",
+                    "visits": [],
+                }
+                patients[r[0]] = p
+            if r[7] is not None:
+                p["visits"].append({
+                    "id": r[7], "date": r[8], "time": r[9], "type": r[10],
+                    "reason": r[11], "status": r[12],
+                    "rejectionReason": r[13] or "", "rescheduleReason": r[14] or "",
+                    "oldDate": r[15] or "", "oldTime": r[16] or "",
+                    "actionTaken": r[17] or "",
+                })
+
+        out = list(patients.values())
+        total = sum(len(p["visits"]) for p in out)
+        return jsonify(patients=out, totalVisits=total), 200
+    except Exception as e:
+        return jsonify(error=str(e)), 500
+    finally:
+        cur.close()
+
+
+app.add_url_rule("/api/records/search", "search_patient_records",
+                 nurse_required(search_patient_records_v1), methods=["GET"])
+
+
+_V6_EXTRA = r'''
+<script>
+(function () {
+    const $ = id => document.getElementById(id);
+
+    function remarksOf(v) {
+        if (v.status === 'rejected') return esc(v.rejectionReason || 'No reason provided.');
+        if (v.rescheduleReason) {
+            return '<b>Rescheduled:</b> ' + esc(v.rescheduleReason) +
+                (v.oldDate ? '<br><span class="text-xs text-gray-500">Previous: ' + esc(v.oldDate) + ' ' + esc(v.oldTime) + '</span>' : '');
+        }
+        return '—';
+    }
+
+    function renderResults(d) {
+        const box = $('patientHistoryResult');
+        if (!d.patients.length) {
+            box.innerHTML = '<h4 class="font-bold text-gray-700 mb-2">Appointment History:</h4>' +
+                '<div class="nx-empty"><i class="fa-solid fa-user-slash"></i><p class="font-semibold text-gray-600">No records found for that name.</p></div>';
+            return;
+        }
+
+        const summary = '<p class="text-sm text-gray-600 mb-3"><b>' + d.patients.length + '</b> patient(s) found · <b>' +
+            d.totalVisits + '</b> total visit(s)</p>';
+
+        const blocks = d.patients.map(p => {
+            const info = [p.role, p.course, p.yearLevel, p.contact].filter(Boolean).map(esc).join(' · ');
+            const rows = p.visits.length ? p.visits.map((v, i) => {
+                const st = statusInfo(v);
+                return '<tr class="border-b hover:bg-blue-50">' +
+                    '<td class="py-2 px-3">' + (i + 1) + '</td>' +
+                    '<td class="py-2 px-3 whitespace-nowrap">' + esc(v.date) + '</td>' +
+                    '<td class="py-2 px-3 whitespace-nowrap">' + esc(v.time) + '</td>' +
+                    '<td class="py-2 px-3">' + esc(v.type) + '</td>' +
+                    '<td class="py-2 px-3 max-w-xs">' + esc(v.reason) + '</td>' +
+                    '<td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ' + st.cls + '">' + st.text + '</span></td>' +
+                    '<td class="py-2 px-3 max-w-xs">' + remarksOf(v) + '</td>' +
+                    '<td class="py-2 px-3 max-w-xs">' + esc(v.actionTaken || '—') + '</td>' +
+                    '</tr>';
+            }).join('') : '<tr><td colspan="8" class="py-4 text-center text-gray-400 italic">No appointments yet.</td></tr>';
+
+            return '<div class="mb-5 border border-gray-200 rounded-xl overflow-hidden">' +
+                '<div class="bg-blue-50 px-4 py-3 flex flex-wrap justify-between items-center gap-2">' +
+                    '<div class="flex items-center gap-3"><div class="nx-avatar">' + esc((p.name || '?').trim().charAt(0).toUpperCase()) + '</div>' +
+                    '<div><div class="font-bold text-gray-800">' + esc(p.name) + '</div>' +
+                    '<div class="text-xs text-gray-500">' + info + '</div></div></div>' +
+                    '<span class="nx-pill" style="background:#dbeafe;color:#1e40af">' + p.visits.length + ' visit' + (p.visits.length === 1 ? '' : 's') + '</span>' +
+                '</div>' +
+                '<div class="history-panel overflow-x-auto">' +
+                    '<table class="w-full min-w-max text-sm">' +
+                        '<thead class="bg-gray-100"><tr>' +
+                            '<th class="py-2 px-3 text-left whitespace-nowrap">#</th>' +
+                            '<th class="py-2 px-3 text-left whitespace-nowrap">Date</th>' +
+                            '<th class="py-2 px-3 text-left whitespace-nowrap">Time</th>' +
+                            '<th class="py-2 px-3 text-left whitespace-nowrap">Visit Type</th>' +
+                            '<th class="py-2 px-3 text-left whitespace-nowrap">Symptoms</th>' +
+                            '<th class="py-2 px-3 text-left whitespace-nowrap">Status</th>' +
+                            '<th class="py-2 px-3 text-left whitespace-nowrap">Remarks</th>' +
+                            '<th class="py-2 px-3 text-left whitespace-nowrap">Action Taken</th>' +
+                        '</tr></thead>' +
+                        '<tbody>' + rows + '</tbody>' +
+                    '</table>' +
+                '</div></div>';
+        }).join('');
+
+        box.innerHTML = '<h4 class="font-bold text-gray-700 mb-2">Appointment History:</h4>' + summary + blocks;
+    }
+
+    window.searchPatientHistory = async function () {
+        const q = $('searchPatientName').value.trim();
+        const box = $('patientHistoryResult');
+        if (!q) { alert('Please enter a name to search.'); return; }
+
+        box.classList.remove('hidden');
+        box.innerHTML = '<p class="text-gray-400 text-sm">Searching…</p>';
+        try {
+            const d = await api('/api/records/search?name=' + encodeURIComponent(q));
+            renderResults(d);
+        } catch (e) {
+            box.innerHTML = '<p class="text-red-500 text-sm">' + esc(e.message) + '</p>';
+        }
+    };
+})();
+</script>
+'''
+
+_hrep("\n</body>\n</html>", _V6_EXTRA + "\n</body>\n</html>")
 if __name__ == "__main__":
     with app.app_context():
         init_db()

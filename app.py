@@ -4979,6 +4979,7 @@ _V6_EXTRA = r'''
 '''
 
 _hrep("\n</body>\n</html>", _V6_EXTRA + "\n</body>\n</html>")
+
 # ---------- OJT MEDICAL CERTIFICATE (NURSE PANEL) ----------
 _EXTRA = r'''
 <script>

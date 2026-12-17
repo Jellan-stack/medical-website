@@ -5148,6 +5148,37 @@ _EXTRA = r'''
 '''
 
 _hrep("\n</body>\n</html>", _EXTRA + "\n</body>\n</html>")
+
+# ---------- DATA PRIVACY NOTICE SA MEDICAL CERTIFICATE ----------
+_EXTRA = r'''
+<script>
+(function () {
+    const PRIV = `DATA PRIVACY NOTICE: This form is owned and managed by SLSU-JGE's Health Services Unit (HSU) and may collect your personal information which includes your full name and email address. The Info Unit shall process your personal information solely for the purpose mentioned herein, in compliance with the Data Privacy Act of 2012 ("Act"), its Implementing Rules and Regulations, its issuances and releases, and this Privacy Notice. The Info Unit shall retain your personal information as long as necessary and shall be stored in secured storage locations with only authorized personnel having access to it. As a respondent, we understand and uphold your rights under the Act. For any concerns or inquiries, please send an email to nursekrista_slsujge@slsu.edu.ph`;
+
+    function addPriv() {
+        const body = document.querySelector('#certPaper .cert-body');
+        if (!body || body.querySelector('.cert-priv')) return;
+
+        const d = document.createElement('div');
+        d.className = 'cert-priv';
+        d.style.cssText = 'font-size:9px;line-height:1.4;margin-top:18px;text-align:justify;color:#333';
+        d.textContent = PRIV;
+        body.appendChild(d);
+
+        // Mas maliit na font kapag print, para kasya sa isang page
+        const orig = window.certPrint;
+        window.certPrint = function () {
+            d.style.fontSize = '8.5px';
+            try { orig(); } finally { d.style.fontSize = '9px'; }
+        };
+    }
+
+    document.addEventListener('DOMContentLoaded', addPriv);
+})();
+</script>
+'''
+
+_hrep("\n</body>\n</html>", _EXTRA + "\n</body>\n</html>")
 if __name__ == "__main__":
     with app.app_context():
         init_db()

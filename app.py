@@ -4979,6 +4979,172 @@ _V6_EXTRA = r'''
 '''
 
 _hrep("\n</body>\n</html>", _V6_EXTRA + "\n</body>\n</html>")
+# ---------- OJT MEDICAL CERTIFICATE (NURSE PANEL) ----------
+_EXTRA = r'''
+<script>
+// ===== OJT MEDICAL CERTIFICATE (Nurse Panel) =====
+(function () {
+    const $ = id => document.getElementById(id);
+    let patients = [];
+
+    // Kinukuha ang logo sa Medical Certificate (kaya dapat nauna ang cert block)
+    const logo = i => {
+        const im = document.querySelectorAll('#certPaper .cert-head img')[i];
+        return im ? im.getAttribute('src') : '';
+    };
+
+    function ojtHTML() {
+        return `
+<div class="nx-hero mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <div><div class="nx-chip mb-3"><i class="fa-solid fa-plane-departure"></i> Health Services Unit</div>
+  <h2 class="text-2xl font-bold">OJT Medical Certificate</h2>
+  <p class="text-sm mt-1">Type on the provided lines. Click Mr./Ms. and Fit/Unfit to underline your selection (click again to remove it).</p></div>
+  <div class="flex flex-wrap gap-2 items-center">
+    <select id="ojtPatient" onchange="ojtFill(this.value)" class="px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 bg-white focus:outline-none max-w-full w-full sm:w-64"><option value="">Auto-fill from patient (optional)</option></select>
+    <button onclick="ojtClear()" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white px-4 py-2 rounded-lg text-sm font-semibold"><i class="fa-solid fa-eraser mr-2"></i>Clear</button>
+    <button onclick="ojtPrint()" class="bg-white text-blue-700 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-semibold"><i class="fa-solid fa-print mr-2"></i>Print</button>
+  </div>
+</div>
+<div class="overflow-x-auto"><div class="cert-paper" id="ojtPaper">
+  <div class="cert-head">
+    <div class="lg"><img src="${logo(0)}" alt=""><img src="${logo(1)}" alt=""></div>
+    <div class="tx">
+      <div class="u">SOUTHERN LUZON STATE UNIVERSITY</div>
+      <div class="s">Judge Guillermo Eleazar Campus, Tagkawayan<br>Health Services Unit</div>
+      <div class="em" contenteditable="true" spellcheck="false">nursekrista_slsujge@slsu.edu.ph</div>
+    </div>
+    <div class="rg"><img src="${logo(2)}" alt=""></div>
+  </div>
+  <div class="cert-title">MEDICAL CERTIFICATE</div>
+  <div class="cert-body">
+    <p>Date <span class="cf md" id="ojtDate" contenteditable="true"></span></p>
+    <p>To Whom It May Concern:</p>
+    <p>This is to certify that <b class="og" data-g="title"><span class="opt" data-v="Mr">Mr</span>/<span class="opt" data-v="Ms">Ms</span></b>
+      <span class="cf lg" id="ojtName" contenteditable="true" data-ph="Full name"></span>
+      of Southern Luzon State University-Judge Guillermo Eleazar, Tagkawayan, Quezon is Physically and Mentally
+      <span class="og" data-g="fit"><span class="opt" data-v="Fit">Fit</span>/<span class="opt" data-v="Unfit">Unfit</span></span>
+      for <span class="cf xl" id="ojtPurpose" contenteditable="true">On-the-Job Training (OJT) travel</span>.</p>
+    <p>Remarks: <span class="cf line" contenteditable="true"></span></p>
+    <p><span class="cf line" contenteditable="true"></span></p>
+    <p><span class="cf line" contenteditable="true"></span></p>
+    <div class="cert-sign"><br><br>________________________________<br>
+      <b contenteditable="true" spellcheck="false">KRISTA KEITH C. GUERRA, RN, CHRA</b><br>
+      <span contenteditable="true" spellcheck="false">Head, Health Services Unit</span></div>
+  </div>
+  <div class="cert-foot">OP-SLSU-JGE-AFA-HSU-3.0F3Rev.1</div>
+</div></div>`;
+    }
+
+    function fmtDate(iso) {
+        const o = { year: 'numeric', month: 'long', day: 'numeric' };
+        return new Date(iso ? iso + 'T00:00:00' : Date.now()).toLocaleDateString('en-US', o);
+    }
+    function set(id, v) { const e = $(id); if (e) e.textContent = v; }
+    function pick(group, value) {
+        document.querySelectorAll('#ojtPaper .og[data-g="' + group + '"] .opt').forEach(o => {
+            o.classList.toggle('on', !!value && o.dataset.v.toLowerCase() === String(value).toLowerCase());
+        });
+    }
+
+    async function loadPatients() {
+        try {
+            const d = await api('/api/patients');
+            patients = d.patients;
+            const cur = $('ojtPatient').value;
+            $('ojtPatient').innerHTML = '<option value="">Auto-fill from patient (optional)</option>' +
+                patients.map(p => '<option value="' + p.id + '">' + esc(p.name) + ' (' + esc(p.role) + ')</option>').join('');
+            $('ojtPatient').value = cur;
+        } catch (e) { console.error(e); }
+    }
+
+    window.ojtFill = function (id) {
+        const p = patients.find(x => String(x.id) === String(id));
+        if (!p) return;
+        set('ojtDate', fmtDate());
+        set('ojtName', p.name || '');
+        pick('title', p.gender === 'Female' ? 'Ms' : (p.gender === 'Male' ? 'Mr' : ''));
+    };
+
+    window.ojtClear = function () {
+        $('ojtPaper').querySelectorAll('.cf').forEach(e => { e.textContent = ''; });
+        $('ojtPaper').querySelectorAll('.opt.on').forEach(e => e.classList.remove('on'));
+        $('ojtPatient').value = '';
+    };
+
+    window.ojtPrint = function () {
+        const paper = $('ojtPaper').cloneNode(true);
+        paper.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
+        const w = window.open('', '_blank', 'width=900,height=1100');
+        if (!w) { alert('Please allow pop-ups to print.'); return; }
+        const styles = Array.from(document.querySelectorAll('head style')).map(s => s.outerHTML).join('');
+        w.document.write('<html><head><title>OJT Medical Certificate</title>' + styles + '<style>' +
+            '@page{size:8.5in 11in;margin:.5in}html,body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+            '.cert-paper{box-shadow:none;border:0;max-width:none;width:100%;height:9.85in;min-height:0;padding:0 .25in;font-size:14px;line-height:1.95;overflow:hidden}' +
+            '.cert-body p{margin-bottom:21px}.cert-title{margin:30px 0 30px;font-size:30px}.cert-foot{left:.25in;bottom:0;font-size:14px}' +
+            '.cf:empty:before{content:none}.opt:hover{background:none}' +
+            '</style></head><body>' + paper.outerHTML + '</body></html>');
+        w.document.close(); w.focus();
+        setTimeout(() => w.print(), 600);
+    };
+
+    function build() {
+        const nav = document.querySelector('#nurseSidebar nav');
+        const main = document.querySelector('#nurseDashboard main');
+        if (!nav || !main || $('navOjtCert')) return;
+
+        const a = document.createElement('a');
+        a.href = '#'; a.id = 'navOjtCert';
+        a.className = 'sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-blue-100';
+        a.innerHTML = '<i class="fa-solid fa-plane-departure w-5 text-center"></i> OJT Medical Cert';
+        a.addEventListener('click', e => { e.preventDefault(); showNurseTab('ojt'); });
+        ($('navCert') || $('navMonthly') || $('navAppointments')).insertAdjacentElement('afterend', a);
+
+        const v = document.createElement('div');
+        v.id = 'nurseViewOjt'; v.className = 'hidden fade-in';
+        v.innerHTML = ojtHTML();
+        v.addEventListener('click', e => {
+            const o = e.target.closest('.opt');
+            if (!o) return;
+            const was = o.classList.contains('on');
+            o.parentElement.querySelectorAll('.opt').forEach(x => x.classList.remove('on'));
+            if (!was) o.classList.add('on');
+        });
+        v.addEventListener('paste', e => {
+            e.preventDefault();
+            document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text'));
+        });
+        main.appendChild(v);
+    }
+
+    function hook() {
+        const prev = window.showNurseTab;
+        window.showNurseTab = function (tab) {
+            const v = $('nurseViewOjt'), nv = $('navOjtCert');
+            if (v) v.classList.add('hidden');
+            if (nv) nv.classList.remove('active');
+            if (tab === 'ojt') {
+                document.querySelectorAll('#nurseSidebar .sidebar-link').forEach(l => l.classList.remove('active'));
+                ['nurseViewDashboard', 'nurseViewAppointments', 'nurseViewHistory', 'nurseViewToday',
+                 'nurseViewMonthly', 'nurseViewCert', 'nurseViewMedrec']
+                    .forEach(id => $(id) && $(id).classList.add('hidden'));
+                v.classList.remove('hidden');
+                nv.classList.add('active');
+                if (!$('ojtDate').textContent) set('ojtDate', fmtDate());
+                loadPatients();
+                const sb = $('nurseSidebar');
+                if (window.innerWidth < 768 && sb && !sb.classList.contains('-translate-x-full')) toggleNurseSidebar();
+            } else {
+                prev(tab);
+            }
+        };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { build(); hook(); });
+})();
+</script>
+'''
+
+_hrep("\n</body>\n</html>", _EXTRA + "\n</body>\n</html>")
 if __name__ == "__main__":
     with app.app_context():
         init_db()

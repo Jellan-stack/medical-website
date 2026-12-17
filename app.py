@@ -4995,6 +4995,7 @@ _EXTRA = r'''
 
     function ojtHTML() {
         return `
+<style>.ojt-priv{font-size:11px;line-height:1.4;margin-top:18px;text-align:justify;color:#333}</style>
 <div class="nx-hero mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
   <div><div class="nx-chip mb-3"><i class="fa-solid fa-plane-departure"></i> Health Services Unit</div>
   <h2 class="text-2xl font-bold">OJT Medical Certificate</h2>
@@ -5030,8 +5031,9 @@ _EXTRA = r'''
     <div class="cert-sign"><br><br>________________________________<br>
       <b contenteditable="true" spellcheck="false">KRISTA KEITH C. GUERRA, RN, CHRA</b><br>
       <span contenteditable="true" spellcheck="false">Head, Health Services Unit</span></div>
+    <div class="ojt-priv">DATA PRIVACY NOTICE: This form is owned and managed by SLSU-JGE's Health Services Unit (HSU) and may collect your personal information which includes your full name and email address. The Info Unit shall process your personal information solely for the purpose mentioned herein, in compliance with the Data Privacy Act of 2012 ("Act"), its Implementing Rules and Regulations, its issuances and releases, and this Privacy Notice. The Info Unit shall retain your personal information as long as necessary and shall be stored in secured storage locations with only authorized personnel having access to it. As a respondent, we understand and uphold your rights under the Act. For any concerns or inquiries, please send an email to nursekrista_slsujge@slsu.edu.ph</div>
   </div>
-  <div class="cert-foot">OP-SLSU-JGE-AFA-HSU-3.0F3Rev.1</div>
+  <div class="cert-foot">OP-SLSU-JGE-AFA-HSU-3.0F3, Rev. 1<br>Effective: 11/23/2026</div>
 </div></div>`;
     }
 
@@ -5080,7 +5082,8 @@ _EXTRA = r'''
         w.document.write('<html><head><title>OJT Medical Certificate</title>' + styles + '<style>' +
             '@page{size:8.5in 11in;margin:.5in}html,body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
             '.cert-paper{box-shadow:none;border:0;max-width:none;width:100%;height:9.85in;min-height:0;padding:0 .25in;font-size:14px;line-height:1.95;overflow:hidden}' +
-            '.cert-body p{margin-bottom:21px}.cert-title{margin:30px 0 30px;font-size:30px}.cert-foot{left:.25in;bottom:0;font-size:14px}' +
+            '.cert-body p{margin-bottom:21px}.cert-title{margin:30px 0 30px;font-size:30px}.cert-foot{left:.25in;bottom:0;font-size:14px;line-height:1.35}' +
+            '.ojt-priv{font-size:8.5px;line-height:1.35;margin-top:14px;text-align:justify;color:#333}' +
             '.cf:empty:before{content:none}.opt:hover{background:none}' +
             '</style></head><body>' + paper.outerHTML + '</body></html>');
         w.document.close(); w.focus();
